@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  MEMBER
+  AUTHOR
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+model User {
+  id String @id @default(cuid())
+
+  name String
+
+  username String @unique
+
+  email String @unique
+
+  password String
+
+  bio String? @db.Text
+
+  avatar String?
+
+  website String?
+
+  role UserRole @default(MEMBER)
+
+  status AccountStatus @default(ACTIVE)
+
+  isVerified Boolean @default(false)
+
+  lastLogin DateTime?
+
+  blogs Blog[]
+
+  comments Comment[]
+
+  likes Like[]
+
+  bookmarks Bookmark[]
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id String @id @default(cuid())
+
+  name String @unique
+
+  slug String @unique
+
+  blogs Blog[]
+}
+
+model Tag {
+  id String @id @default(cuid())
+
+  name String @unique
+
+  slug String @unique
+
+  blogs Blog[]
+}
+
+model Blog {
+  id String @id @default(cuid())
+
+  title String
+
+  slug String @unique
+
+  excerpt String? @db.Text
+
+  content String @db.Text
+
+  coverImage String?
+
+  published Boolean @default(false)
+
+  featured Boolean @default(false)
+
+  views Int @default(0)
+
+  readingTime Int @default(1)
+
+  authorId String
+
+  categoryId String
+
+  author User @relation(fields: [authorId], references: [id])
+
+  category Category @relation(fields: [categoryId], references: [id])
+
+  tags Tag[]
+
+  comments Comment[]
+
+  likes Like[]
+
+  bookmarks Bookmark[]
+
+  publishedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  @@index([slug])
+
+  
+
+@@index([published])
+
+@@index([createdAt])
+
+@@index([views])
+}
+
+model Comment {
+  id String @id @default(cuid())
+
+  content String @db.Text
+
+  userId String
+
+  blogId String
+
+  user User @relation(fields: [userId], references: [id])
+
+  blog Blog @relation(fields: [blogId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model Like {
+  id String @id @default(cuid())
+
+  userId String
+
+  blogId String
+
+  user User @relation(fields: [userId], references: [id])
+
+  blog Blog @relation(fields: [blogId], references: [id])
+
+  @@unique([userId, blogId])
+}
+
+model Bookmark {
+  id String @id @default(cuid())
+
+  userId String
+
+  blogId String
+
+  user User @relation(fields: [userId], references: [id])
+
+  blog Blog @relation(fields: [blogId], references: [id])
+
+  @@unique([userId, blogId])
+}
